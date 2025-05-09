@@ -134,6 +134,8 @@ def parse_file(file):
         try:
             # Force pandas to use openpyxl and never fall back to xlrd
             import pandas
+import utils.transport
+import utils.session
             # Temporarily disable the xlrd import
             original_import = pandas.io.excel._base.import_optional_dependency
 
@@ -391,7 +393,13 @@ if uploaded_file:
                     # Show the sections found
                     with st.expander("Document Sections"):
                         for i, row in df.iterrows():
-                            st.markdown(f"**{row['title']}**")
+                            st.markdown(f"**{row.get('title', 'No Title')}**")
+
+                            if 'title' in row:
+                                st.markdown(f"**{row['title']}**")
+                            else:
+                                st.markdown("**(No title)**")
+
                             st.text(row['content'][:200] + "..." if len(row['content']) > 200 else row['content'])
             else:
                 st.error("❌ Failed to parse file.")
